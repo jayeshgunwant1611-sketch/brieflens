@@ -25,7 +25,7 @@ button{background:#2456e6;color:#fff;border:0;padding:13px 22px;border-radius:10
 <div id="out"></div></div>
 <script>
 const vague=["soon","maybe","modern","fast","flexible","later","something","nice","good","great","asap","quickly","simple","best","probably","jaldi","zyada nahi","big budget","premium","sasta","turant","achha","badhiya","baad me"];
-function sample(){input.value="Ek restaurant website bana do, modern si, jaldi chahiye, budget zyada nahi hai. Online ordering maybe baad me add karenge. Menu aur photos hum bhej denge.";makeBrief()}
+function sample(){input.value="Please make a website for a restaurant. It should look modern. I will send the menu and photos. I need it quickly, and my budget is not very high. Maybe we will add online payment later."}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function list(a){return a.length?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<p>None found.</p>"}
 function makeBrief(){
