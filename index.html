@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefLens | Era Coder</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;padding:24px;color:#172033}
+.wrap{max-width:920px;margin:auto}h1{margin:0;font-size:40px}.sub{color:#5b657a}
+textarea{width:100%;box-sizing:border-box;padding:14px;border:1px solid #ccd3e0;border-radius:12px;font-size:16px}
+button{background:#2456e6;color:#fff;border:0;padding:13px 22px;border-radius:10px;font-size:16px;cursor:pointer;margin:12px 8px 12px 0}
+.ghost{background:#fff;color:#2456e6;border:1px solid #2456e6}
+.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0001}
+.card h3{margin-top:0}li{margin:7px 0}.quote{font-style:italic;color:#444}
+.score{font-size:44px;font-weight:bold;color:#2456e6}
+.bar{height:14px;background:#e3e8f5;border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:#2456e6}
+[contenteditable]{outline:none;border-radius:8px;padding:4px}
+[contenteditable]:focus{background:#eef3ff}
+@media print{button,textarea,.sub{display:none}}
+</style></head><body><div class="wrap">
+<h1>BriefLens</h1>
+<p class="sub">Paste a vague client request. Get a clear, editable project brief. By Team Era Coder.</p>
+<textarea id="input" rows="7" placeholder="Paste the client request here..."></textarea><br>
+<button onclick="makeBrief()">Create Brief</button>
+<button class="ghost" onclick="sample()">Try Sample</button>
+<div id="out"></div></div>
+<script>
+const vague=["soon","maybe","modern","fast","flexible","later","something","nice","good","asap","quickly","simple","best","probably","jaldi","zyada nahi","kam budget","premium","sasta","turant","achha","badhiya"];
+function sample(){input.value="Ek restaurant website bana do, modern si, jaldi chahiye, budget zyada nahi hai. Online ordering maybe baad me add karenge. Menu aur photos hum bhej denge.";makeBrief()}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function list(a){return a.length?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<p>None found.</p>"}
+function makeBrief(){
+ const text=input.value.trim();if(!text){alert("Paste a request first");return}
+ const low=text.toLowerCase();
+ const parts=text.split(/(?<=[.!?])\s+|\n+|,\s+/).map(s=>s.trim()).filter(s=>s.length>3);
+ const unclear=parts.filter(s=>vague.some(w=>s.toLowerCase().includes(w)));
+ const confirmed=parts.filter(s=>!unclear.includes(s));
+ const checks=[
+  ["Project goal",["website","app","software","system","bana"]],
+  ["Target users",["customer","user","patient","student","client","log"]],
+  ["Main features",["booking","ordering","payment","login","chat","menu","delivery"]],
+  ["Platform",["android","ios","mobile","web","website"]],
+  ["Exact deadline",["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec","2026","2027","days","din me"]],
+  ["Exact budget",["₹","rs.","rupees","rupaye","5000","10000","20000","50000"]],
+  ["Content and logo",["menu","photo","logo","content","bhej"]],
+  ["Online payment",["payment","upi","card","pay online"]]
+ ];
+ const missing=[],questions=[];
+ const qmap={"Project goal":"What exactly should be built, and what is its main goal?","Target users":"Who will use this product?","Main features":"Which features are must-have in version 1?","Platform":"Should it be a website, Android app, iOS app, or all?","Exact deadline":"By what exact date do you need it live?","Exact budget":"What is your comfortable budget range in rupees?","Content and logo":"Who will provide text, photos, menu and logo?","Online payment":"Is online payment needed in version 1?"};
+ checks.forEach(([name,keys])=>{if(!keys.some(k=>low.includes(k))){missing.push(name+" is not mentioned");questions.push(qmap[name])}});
+ unclear.forEach(s=>questions.push('Please clarify: "'+s+'" - what exactly does this mean?'));
+ const risks=[];
+ if((low.includes("jaldi")||low.includes("fast")||low.includes("soon"))&&(low.includes("zyada nahi")||low.includes("kam")||low.includes("sasta")||low.includes("flexible")))risks.push("Fast delivery + low budget: risky combination, quality or scope may suffer.");
+ if(low.includes("premium")&&(low.includes("sasta")||low.includes("kam")))risks.push("Premium quality expected at low cost: expectations need alignment.");
+ if(low.includes("maybe")||low.includes("baad me")||low.includes("later"))risks.push("Some features are undecided (maybe / later): scope may change mid-project.");
+ if(!risks.length)risks.push("No major contradiction detected.");
+ const score=Math.max(10,Math.min(95,100-missing.length*9-unclear.length*6));
+ const items=[["Website / App",["website","app"]],["Online ordering",["ordering","order"]],["Table / Appointment booking",["booking","table"]],["Online payment",["payment","pay"]],["Menu / Content pages",["menu"]],["WhatsApp chat",["whatsapp"]],["Mobile responsive design",["mobile","website"]],["Testing and launch",["website","app"]]];
+ const deliver=items.filter(([n,k])=>k.some(x=>low.includes(x))).map(([n])=>n);
+ out.innerHTML=`<div id="brief">
+ <div class="card"><h3>Clarity Score</h3><div class="score">${score}/100</div><div class="bar"><div style="width:${score}%"></div></div><p>${score<50?"Not ready to start development yet.":score<75?"Partly clear, important decisions are still missing.":"Mostly clear and ready to plan."}</p></div>
+ <div class="card"><h3>Original Request</h3><p class="quote" contenteditable="true">"${esc(text)}"</p></div>
+ <div class="card"><h3>Confirmed Requirements</h3><div contenteditable="true">${list(confirmed)}</div></div>
+ <div class="card"><h3>Unclear Wording</h3><div contenteditable="true">${list(unclear)}</div></div>
+ <div class="card"><h3>Missing Decisions</h3><div contenteditable="true">${list(missing)}</div></div>
+ <div class="card"><h3>Risky / Contradictory Points</h3><div contenteditable="true">${list(risks)}</div></div>
+ <div class="card"><h3>Deliverables Checklist</h3><div contenteditable="true"><ul>${deliver.map(x=>"<li>☐ "+esc(x)+"</li>").join("")}</ul></div></div>
+ <div class="card"><h3>Questions for the Client</h3><div contenteditable="true">${list(questions)}</div></div>
+ </div>
+ <button onclick="copyBrief()">Copy Brief</button>
+ <button class="ghost" onclick="window.print()">Download / Print PDF</button>
+ <span id="msg"></span>`;
+}
+async function copyBrief(){await navigator.clipboard.writeText(document.getElementById("brief").innerText);msg.textContent="Copied!"}
+</script></body></html>
