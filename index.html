@@ -50,7 +50,7 @@ function makeBrief(){
  if(!hasBudget){missing.push("Exact budget is not mentioned");questions.push(qmap["Exact budget"])}
  unclear.forEach(s=>questions.push('Please clarify: "'+s+'" - what exactly does this mean?'));
  const fast=["jaldi","fast","soon","quickly","asap","turant"].some(w=>low.includes(w));
- const cheap=["zyada nahi","kam","sasta","flexible","big budget","not have a big","low budget","budget is flexible"].some(w=>low.includes(w));
+const cheap=["zyada nahi","kam","sasta","flexible","big budget","not have a big","low budget","budget is flexible","not very high","not high"].some(w=>low.includes(w));
  const risks=[];
  if(fast&&cheap)risks.push("Fast delivery + low budget: risky combination, quality or scope may suffer.");
  if(low.includes("premium")&&cheap)risks.push("Premium quality expected at low cost: expectations need alignment.");
@@ -59,13 +59,12 @@ function makeBrief(){
  if(!risks.length)risks.push("No major contradiction detected.");
  const score=Math.max(10,Math.min(95,100-missing.length*9-unclear.length*6));
  const items=[["Website / App",["website","app"]],["Online ordering",["ordering","order"]],["Booking system",["booking","table"]],["Online payment",["payment","pay"]],["Menu / Content pages",["menu"]],["Enquiry form",["enquiry","form"]],["WhatsApp chat",["whatsapp"]],["Home delivery",["delivery"]],["Mobile responsive design",["mobile","website","app"]],["Testing and launch",["website","app"]]];
- const deliver=items.filter(([n,k])=>k.some(x=>low.includes(x))).map(([n])=>n);
- out.innerHTML=`<div id="brief">
+const deliver=items.filter(([,ks])=>ks.some(k=>low.includes(k))).map(([n])=>(low.includes("maybe")||low.includes("later"))&&(n.includes("payment")||n.includes("ordering"))?n+" (undecided)":n); const extra=[];if(fast)extra.push("Exact deadline is not mentioned");if(low.includes("modern"))extra.push("Meaning of the design style is not clear");if(low.includes("maybe")&&low.includes("payment"))extra.push("Online payment in version 1 is not decided");const showMissing=[...missing,...extra];if(fast)questions.push("What is the exact deadline or launch date?");out.innerHTML=`<div id="brief">
  <div class="card"><h3>Clarity Score</h3><div class="score">${score}/100</div><div class="bar"><div style="width:${score}%"></div></div><p>${score<50?"Not ready to start development yet.":score<75?"Partly clear, important decisions are still missing.":"Mostly clear and ready to plan."}</p></div>
  <div class="card"><h3>Original Request</h3><p class="quote" contenteditable="true">"${esc(text)}"</p></div>
  <div class="card"><h3>Confirmed Requirements</h3><div contenteditable="true">${list(confirmed)}</div></div>
  <div class="card"><h3>Unclear Wording</h3><div contenteditable="true">${list(unclear)}</div></div>
- <div class="card"><h3>Missing Decisions</h3><div contenteditable="true">${list(missing)}</div></div>
+ <div class="card"><h3>Missing Decisions</h3><div contenteditable="true">${list(showMissing)}</div></div>
  <div class="card"><h3>Risky / Contradictory Points</h3><div contenteditable="true">${list(risks)}</div></div>
  <div class="card"><h3>Deliverables Checklist</h3><div contenteditable="true"><ul>${deliver.map(x=>"<li>☐ "+esc(x)+"</li>").join("")}</ul></div></div>
  <div class="card"><h3>Questions for the Client</h3><div contenteditable="true">${list(questions)}</div></div>
