@@ -34,19 +34,20 @@ function makeBrief(){
  const parts=text.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>3);
  const unclear=parts.filter(s=>vague.some(w=>s.toLowerCase().includes(w)));
  const confirmed=parts.filter(s=>!unclear.includes(s));
+ const hasBudget=/[0-9]/.test(text)||low.includes("₹")||low.includes("rupees")||low.includes("rupaye");
  const checks=[
   ["Project goal",["website","app","software","system","bana"]],
   ["Target users",["customer","user","patient","student","client","log"]],
   ["Main features",["booking","ordering","order","payment","login","chat","menu","delivery","enquiry"]],
   ["Platform",["android","ios","mobile","web","website","app"]],
-  ["Exact deadline",["january","february","march","april","may","june","july","august","september","october","november","december","2026","2027"]],
-  ["Exact budget",["₹","rs.","rupees","rupaye","5000","10000","20000","50000"]],
+  ["Exact deadline",["january","february","march","april","may","june","july","august","september","october","november","december"]],
   ["Content and logo",["menu","photo","logo","content","bhej","share","ready"]],
   ["Online payment",["payment","upi","card","pay online","no online payment"]]
  ];
  const missing=[],questions=[];
  const qmap={"Project goal":"What exactly should be built, and what is its main goal?","Target users":"Who will use this product?","Main features":"Which features are must-have in version 1?","Platform":"Should it be a website, Android app, iOS app, or all?","Exact deadline":"By what exact date do you need it live?","Exact budget":"What is your comfortable budget range in rupees?","Content and logo":"Who will provide text, photos and logo?","Online payment":"Is online payment needed in version 1?"};
  checks.forEach(([name,keys])=>{if(!keys.some(k=>low.includes(k))){missing.push(name+" is not mentioned");questions.push(qmap[name])}});
+ if(!hasBudget){missing.push("Exact budget is not mentioned");questions.push(qmap["Exact budget"])}
  unclear.forEach(s=>questions.push('Please clarify: "'+s+'" - what exactly does this mean?'));
  const fast=["jaldi","fast","soon","quickly","asap","turant"].some(w=>low.includes(w));
  const cheap=["zyada nahi","kam","sasta","flexible","big budget","not have a big","low budget","budget is flexible"].some(w=>low.includes(w));
